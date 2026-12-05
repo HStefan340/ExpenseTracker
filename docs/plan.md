@@ -12,6 +12,7 @@ apps show a list of payments but rarely a simple overview by category and month.
 understand their spending, on desktop or phone.
 
 **Goals.**
+
 - Record income and expense transactions quickly.
 - See the current balance, total income, total spending and totals per category.
 - Inspect any month and see where the money went.
@@ -26,7 +27,8 @@ only explains recorded data.
 
 ## 2. Scope
 
-**Must-have**
+### Must-have
+
 - Add, edit and delete income and expense transactions.
 - Filter transactions by month, category, type and search text.
 - Calculate balance, total income, total spending and category totals.
@@ -36,12 +38,14 @@ only explains recorded data.
 - Responsive Material UI interface with a custom theme.
 - Not-found page for unknown routes and unknown transaction IDs.
 
-**Optional (only if time permits)**
+### Optional (only if time permits)
+
 - "Reset to demo data" button.
 - Sort the transactions table by date or amount.
 - Compare a month with the previous month.
 
-**Deliberately left out**
+### Deliberately left out
+
 - Bank integration, authentication, multiple users, backend.
 - Multiple currencies (all amounts are in RON).
 - Budgets, recurring transactions, financial advice.
@@ -67,7 +71,7 @@ only explains recorded data.
 ### Routes
 
 | Route | Page | Responsibility |
-|---|---|---|
+| --- | --- | --- |
 | `/` | DashboardPage | Balance, totals, latest 5 transactions |
 | `/transactions` | TransactionsPage | Filters, transactions table, add dialog |
 | `/transactions/:id` | TransactionDetailPage | Show one transaction, edit, delete |
@@ -77,7 +81,7 @@ only explains recorded data.
 ### Reusable components
 
 | Component | Responsibility | Main props |
-|---|---|---|
+| --- | --- | --- |
 | Layout / NavBar | App bar with navigation, page container | – |
 | SummaryCard | Shows one labelled amount | `title`, `amount`, `color` |
 | TransactionTable | Table of transactions with links to details | `transactions` |
@@ -88,6 +92,7 @@ only explains recorded data.
 | EmptyState | Message when there is nothing to show | `message`, `action` |
 
 ### Shared state
+
 - `TransactionsContext` provides the transactions list and the actions
   (add, update, delete) to every page.
 - The list is managed by `transactionsReducer` with the actions
@@ -98,7 +103,7 @@ only explains recorded data.
 
 ### Folder structure
 
-```
+```text
 src/
   components/   reusable UI components
   pages/        one component per route
@@ -117,7 +122,7 @@ src/
 ### Transaction
 
 | Field | Type | Rules |
-|---|---|---|
+| --- | --- | --- |
 | `id` | string | Unique, generated with `crypto.randomUUID()` |
 | `type` | `"income"` or `"expense"` | Required |
 | `amount` | number | Required, greater than 0, at most 1,000,000, max 2 decimals (RON) |
@@ -143,7 +148,7 @@ Example:
 ### Category (read-only, bundled JSON)
 
 | Field | Type | Example |
-|---|---|---|
+| --- | --- | --- |
 | `id` | string | `"food"` |
 | `name` | string | `"Food"` |
 | `type` | `"income"` or `"expense"` | `"expense"` |
@@ -152,6 +157,7 @@ Expense categories: Food, Transport, Housing, Utilities, Entertainment, Health,
 Shopping, Other. Income categories: Salary, Scholarship, Freelance, Gift, Other.
 
 ### Relationships
+
 - Each transaction references one category through `category` (category `id`).
 - The category type must match the transaction type.
 - Month grouping uses the first 7 characters of `date` (`YYYY-MM`).
@@ -168,7 +174,7 @@ Shopping, Other. Income categories: Salary, Scholarship, Freelance, Gift, Other.
 ### States
 
 | State | Where | Behaviour |
-|---|---|---|
+| --- | --- | --- |
 | Loading | – | Not needed: localStorage is read synchronously at start-up |
 | Empty | Dashboard, Transactions, Summary | No transactions, no filter results, or a month without data → message + action |
 | Success | After add / edit / delete | Snackbar confirmation |
@@ -182,7 +188,8 @@ Shopping, Other. Income categories: Salary, Scholarship, Freelance, Gift, Other.
 ### Wireframes
 
 Dashboard (`/`)
-```
+
+```text
 +--------------------------------------------------+
 | Expense Tracker   Dashboard  Transactions  Summary|
 +--------------------------------------------------+
@@ -196,7 +203,8 @@ Dashboard (`/`)
 ```
 
 Transactions (`/transactions`)
-```
+
+```text
 +--------------------------------------------------+
 | Month [v]  Category [v]  Type [v]  Search [____]  |
 |                              [ + Add transaction ]|
@@ -206,7 +214,8 @@ Transactions (`/transactions`)
 ```
 
 Transaction detail (`/transactions/:id`)
-```
+
+```text
 +--------------------------------------------------+
 | < Back                                           |
 | Groceries                     - 45.50 RON         |
@@ -216,7 +225,8 @@ Transaction detail (`/transactions/:id`)
 ```
 
 Monthly summary (`/summary`)
-```
+
+```text
 +--------------------------------------------------+
 | Month [ November 2026 v ]                        |
 | [ Income ]   [ Spending ]   [ Balance ]          |
@@ -227,18 +237,21 @@ Monthly summary (`/summary`)
 ```
 
 ### Responsive decisions
+
 - Summary cards: 3 per row on desktop, stacked on mobile (MUI `Grid`).
 - Filters wrap onto several lines on small screens.
 - The table scrolls horizontally on small screens (`TableContainer`).
 - On mobile the navigation collapses into a menu button.
 
 ### Planned Material UI components
+
 `AppBar`, `Toolbar`, `Container`, `Grid`, `Card`, `Typography`, `Table`,
 `TableContainer`, `TextField` (including `select`), `MenuItem`,
 `ToggleButtonGroup`, `Button`, `IconButton`, `Dialog`, `Snackbar`, `Alert`,
 `LinearProgress`, `Chip`.
 
 ### Theme
+
 Custom theme created with `createTheme`: primary colour for navigation,
 green (success) for income, red (error) for expenses.
 
@@ -259,12 +272,14 @@ green (success) for income, red (error) for expenses.
 ## 9. Testing plan
 
 ### Main user journeys
+
 - Add an expense and an income → table, dashboard and summary update.
 - Edit a transaction → changes appear everywhere.
 - Delete a transaction (with confirmation) → it disappears and totals update.
 - Reload the page → data is still there.
 
 ### Edge cases
+
 - Amount empty, 0, negative, text, more than 2 decimals, too large → error.
 - Description empty or only spaces → error.
 - Future date → error.
@@ -276,6 +291,7 @@ green (success) for income, red (error) for expenses.
 - Corrupted localStorage value → demo data + warning, no crash.
 
 ### Logic to check
+
 - Balance = total income − total spending.
 - Category totals add up to total spending for the selected month.
 - Amounts are shown with 2 decimals in RON.
@@ -284,7 +300,7 @@ green (success) for income, red (error) for expenses.
 ## 10. Task breakdown (about 24 hours)
 
 | # | Task | Estimate |
-|---|---|---|
+| --- | --- | --- |
 | 1 | Project setup, plan, remove starter files | 2 h |
 | 2 | Install React Router and Material UI, theme, layout, 5 routes | 2 h |
 | 3 | Data files, `useLocalStorage`, reducer, Context | 3 h |
