@@ -13,15 +13,19 @@ import {
 } from '@mui/material';
 import { Add } from '@mui/icons-material';
 import EmptyState from '../components/EmptyState.jsx';
+import TransactionFilters from '../components/TransactionFilters.jsx';
 import TransactionForm from '../components/TransactionForm.jsx';
 import TransactionTable from '../components/TransactionTable.jsx';
 import useTransactions from '../hooks/useTransactions.js';
-import { sortByDateDesc } from '../utils/finance.js';
+import { filterTransactions, getAvailableMonths, sortByDateDesc } from '../utils/finance.js';
+
+const EMPTY_FILTERS = { month: '', category: '', type: '', search: '' };
 
 function TransactionsPage() {
   const location = useLocation();
   const navigate = useNavigate();
-  const { transactions, addTransaction } = useTransactions();
+  const { transactions, categories, addTransaction } = useTransactions();
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [snackbar, setSnackbar] = useState(() => {
     const message = location.state?.message;
@@ -34,7 +38,18 @@ function TransactionsPage() {
     }
   }, [location, navigate]);
 
-  const sortedTransactions = sortByDateDesc(transactions);
+  const availableMonths = getAvailableMonths(transactions);
+  const monthOptions =
+    filters.month && !availableMonths.includes(filters.month)
+      ? [filters.month, ...availableMonths]
+      : availableMonths;
+
+  const filteredTransactions = sortByDateDesc(filterTransactions(transactions, filters));
+  const hasActiveFilters = Object.values(filters).some((value) => value !== '');
+
+  const clearFilters = () => {
+    setFilters(EMPTY_FILTERS);
+  };
 
   const openDialog = () => {
     setDialogOpen(true);
@@ -80,13 +95,40 @@ function TransactionsPage() {
         {addButton}
       </Stack>
 
-      {sortedTransactions.length === 0 ? (
+      {transactions.length === 0 ? (
         <EmptyState
           message="No transactions yet. Add your first transaction to get started."
           action={addButton}
         />
       ) : (
-        <TransactionTable transactions={sortedTransactions} />
+        <>
+          <TransactionFilters
+            filters={filters}
+            months={monthOptions}
+            categories={categories}
+            hasActiveFilters={hasActiveFilters}
+            onChange={setFilters}
+            onClear={clearFilters}
+          />
+
+          <Typography
+            variant="body2"
+            color="text.secondary"
+            sx={{ mb: 1 }}
+            aria-live="polite"
+          >
+            Showing {filteredTransactions.length} of {transactions.length} transactions
+          </Typography>
+
+          {filteredTransactions.length === 0 ? (
+            <EmptyState
+              message="No transactions match your filters."
+              action={<Button onClick={clearFilters}>Clear filters</Button>}
+            />
+          ) : (
+            <TransactionTable transactions={filteredTransactions} />
+          )}
+        </>
       )}
 
       <Dialog
