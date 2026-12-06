@@ -7,13 +7,16 @@ import '@fontsource/roboto/400.css';
 import '@fontsource/roboto/500.css';
 import '@fontsource/roboto/700.css';
 import theme from './theme.js';
+import TransactionsProvider from './context/TransactionsProvider.jsx';
 import App from './App.jsx';
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ThemeProvider theme={theme}>
       <CssBaseline />
-      <App />
+      <TransactionsProvider>
+        <App />
+      </TransactionsProvider>
     </ThemeProvider>
   </StrictMode>,
 );
