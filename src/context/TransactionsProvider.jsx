@@ -6,10 +6,28 @@ import seedTransactions from '../data/seedTransactions.json';
 
 const STORAGE_KEY = 'expense-tracker:transactions';
 
+function isValidTransactionList(value) {
+  return (
+    Array.isArray(value) &&
+    value.every(
+      (transaction) =>
+        transaction !== null &&
+        typeof transaction === 'object' &&
+        typeof transaction.id === 'string' &&
+        (transaction.type === 'income' || transaction.type === 'expense') &&
+        typeof transaction.amount === 'number' &&
+        typeof transaction.category === 'string' &&
+        typeof transaction.date === 'string' &&
+        typeof transaction.description === 'string',
+    )
+  );
+}
+
 function TransactionsProvider({ children }) {
   const [transactions, setTransactions, storageError] = useLocalStorage(
     STORAGE_KEY,
     seedTransactions,
+    isValidTransactionList,
   );
 
   const dispatch = (action) => {
