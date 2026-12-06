@@ -1,5 +1,5 @@
-import { useState } from 'react';
-import { NavLink, Outlet } from 'react-router';
+import { useEffect, useState } from 'react';
+import { NavLink, Outlet, useLocation } from 'react-router';
 import {
   Alert,
   AppBar,
@@ -24,10 +24,33 @@ const destinations = [
   { label: 'Monthly summary', path: '/summary', icon: <BarChart /> },
 ];
 
+function getPageTitle(pathname) {
+  if (pathname === '/') {
+    return 'Dashboard';
+  }
+  if (pathname === '/transactions') {
+    return 'Transactions';
+  }
+  if (pathname.startsWith('/transactions/')) {
+    return 'Transaction details';
+  }
+  if (pathname === '/summary') {
+    return 'Monthly summary';
+  }
+  return 'Page not found';
+}
+
 function Layout() {
+  const { pathname } = useLocation();
   const { storageError } = useTransactions();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [warningDismissed, setWarningDismissed] = useState(false);
+
+  const pageTitle = getPageTitle(pathname);
+
+  useEffect(() => {
+    document.title = `${pageTitle} | Expense Tracker`;
+  }, [pageTitle]);
 
   const drawer = (
     <>
@@ -103,7 +126,12 @@ function Layout() {
 
       <Box
         component="main"
-        sx={{ flexGrow: 1, p: 3, width: { sm: `calc(100% - ${drawerWidth}px)` } }}
+        sx={{
+          flexGrow: 1,
+          minWidth: 0,
+          p: { xs: 2, sm: 3 },
+          width: { sm: `calc(100% - ${drawerWidth}px)` },
+        }}
       >
         <Toolbar />
         {storageError && !warningDismissed && (
