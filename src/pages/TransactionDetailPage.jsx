@@ -1,7 +1,19 @@
+import { useState } from 'react';
 import { Link as RouterLink, useParams } from 'react-router';
-import { Box, Button, Card, CardContent, Chip, Stack, Typography } from '@mui/material';
-import { ArrowBack } from '@mui/icons-material';
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  Chip,
+  Snackbar,
+  Stack,
+  Typography,
+} from '@mui/material';
+import { ArrowBack, Edit } from '@mui/icons-material';
 import EmptyState from '../components/EmptyState.jsx';
+import TransactionForm from '../components/TransactionForm.jsx';
 import useTransactions from '../hooks/useTransactions.js';
 import {
   formatMonth,
@@ -10,10 +22,37 @@ import {
   getMonthKey,
 } from '../utils/finance.js';
 
+function toFormValues(transaction) {
+  return {
+    type: transaction.type,
+    amount: String(transaction.amount),
+    category: transaction.category,
+    date: transaction.date,
+    description: transaction.description,
+    note: transaction.note,
+  };
+}
+
 function TransactionDetailPage() {
   const { id } = useParams();
-  const { transactions, categories } = useTransactions();
+  const { transactions, categories, updateTransaction } = useTransactions();
+  const [editing, setEditing] = useState(false);
+  const [snackbarOpen, setSnackbarOpen] = useState(false);
+
   const transaction = transactions.find((item) => item.id === id);
+
+  const handleSave = (transactionData) => {
+    updateTransaction({ ...transactionData, id: transaction.id });
+    setEditing(false);
+    setSnackbarOpen(true);
+  };
+
+  const handleSnackbarClose = (event, reason) => {
+    if (reason === 'clickaway') {
+      return;
+    }
+    setSnackbarOpen(false);
+  };
 
   const backButton = (
     <Button
@@ -50,73 +89,116 @@ function TransactionDetailPage() {
   return (
     <>
       {backButton}
-      <Card>
-        <CardContent>
-          <Stack
-            direction={{ xs: 'column', sm: 'row' }}
-            spacing={1}
-            sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, mb: 2 }}
-          >
-            <Typography variant="h4" component="h1">
-              {transaction.description}
+
+      {editing ? (
+        <Card>
+          <CardContent>
+            <Typography variant="h4" component="h1" gutterBottom>
+              Edit transaction
             </Typography>
-            <Typography
-              variant="h5"
-              component="p"
-              sx={{ color: isIncome ? 'success.main' : 'error.main', fontWeight: 500 }}
+            <TransactionForm
+              initialValues={toFormValues(transaction)}
+              onSubmit={handleSave}
+              onCancel={() => setEditing(false)}
+              submitLabel="Save changes"
+            />
+          </CardContent>
+        </Card>
+      ) : (
+        <Card>
+          <CardContent>
+            <Stack
+              direction={{ xs: 'column', sm: 'row' }}
+              spacing={1}
+              sx={{ justifyContent: 'space-between', alignItems: { sm: 'center' }, mb: 2 }}
             >
-              {formatSignedAmount(transaction)}
-            </Typography>
-          </Stack>
+              <Typography variant="h4" component="h1">
+                {transaction.description}
+              </Typography>
+              <Typography
+                variant="h5"
+                component="p"
+                sx={{ color: isIncome ? 'success.main' : 'error.main', fontWeight: 500 }}
+              >
+                {formatSignedAmount(transaction)}
+              </Typography>
+            </Stack>
 
-          <Chip
-            size="small"
-            variant="outlined"
-            label={isIncome ? 'Income' : 'Expense'}
-            color={isIncome ? 'success' : 'error'}
-          />
+            <Chip
+              size="small"
+              variant="outlined"
+              label={isIncome ? 'Income' : 'Expense'}
+              color={isIncome ? 'success' : 'error'}
+            />
 
-          <Box
-            component="dl"
-            sx={{
-              display: 'grid',
-              gridTemplateColumns: 'max-content 1fr',
-              columnGap: 3,
-              rowGap: 1.5,
-              mt: 3,
-              mb: 0,
-            }}
-          >
-            <Typography component="dt" color="text.secondary">
-              Category
-            </Typography>
-            <Typography component="dd" sx={{ m: 0 }}>
-              {getCategoryName(categories, transaction.category)}
-            </Typography>
+            <Box
+              component="dl"
+              sx={{
+                display: 'grid',
+                gridTemplateColumns: 'max-content 1fr',
+                columnGap: 3,
+                rowGap: 1.5,
+                mt: 3,
+                mb: 0,
+              }}
+            >
+              <Typography component="dt" color="text.secondary">
+                Category
+              </Typography>
+              <Typography component="dd" sx={{ m: 0 }}>
+                {getCategoryName(categories, transaction.category)}
+              </Typography>
 
-            <Typography component="dt" color="text.secondary">
-              Date
-            </Typography>
-            <Typography component="dd" sx={{ m: 0 }}>
-              {transaction.date}
-            </Typography>
+              <Typography component="dt" color="text.secondary">
+                Date
+              </Typography>
+              <Typography component="dd" sx={{ m: 0 }}>
+                {transaction.date}
+              </Typography>
 
-            <Typography component="dt" color="text.secondary">
-              Month
-            </Typography>
-            <Typography component="dd" sx={{ m: 0 }}>
-              {formatMonth(getMonthKey(transaction.date))}
-            </Typography>
+              <Typography component="dt" color="text.secondary">
+                Month
+              </Typography>
+              <Typography component="dd" sx={{ m: 0 }}>
+                {formatMonth(getMonthKey(transaction.date))}
+              </Typography>
 
-            <Typography component="dt" color="text.secondary">
-              Note
-            </Typography>
-            <Typography component="dd" sx={{ m: 0 }}>
-              {transaction.note || 'No note'}
-            </Typography>
-          </Box>
-        </CardContent>
-      </Card>
+              <Typography component="dt" color="text.secondary">
+                Note
+              </Typography>
+              <Typography component="dd" sx={{ m: 0 }}>
+                {transaction.note || 'No note'}
+              </Typography>
+            </Box>
+
+            <Stack direction="row" spacing={1} sx={{ mt: 3 }}>
+              <Button
+                variant="contained"
+                startIcon={<Edit />}
+                onClick={() => setEditing(true)}
+              >
+                Edit
+              </Button>
+            </Stack>
+          </CardContent>
+        </Card>
+      )}
+
+      <Snackbar
+        open={snackbarOpen}
+        autoHideDuration={3000}
+        onClose={handleSnackbarClose}
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
+      >
+        <Alert
+          severity="success"
+          variant="filled"
+          onClose={handleSnackbarClose}
+          sx={{ width: '100%' }}
+        >
+          Transaction updated.
+        </Alert>
+      </Snackbar>
     </>
   );
 }
