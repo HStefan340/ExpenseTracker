@@ -26,7 +26,7 @@ It does **not** connect to a bank and does **not** give financial advice — it 
 ## Tech stack
 
 | Tool | Purpose |
-|---|---|
+| --- | --- |
 | React 19 | User interface and state |
 | Vite 8 | Development server and production build |
 | React Router 8 | Client-side routes |
@@ -49,7 +49,7 @@ Then open the local address printed in the terminal (normally `http://localhost:
 ## Available scripts
 
 | Command | Description |
-|---|---|
+| --- | --- |
 | `npm run dev` | Starts the development server with hot reload |
 | `npm run build` | Creates the production build in `dist/` |
 | `npm run preview` | Serves the production build locally |
@@ -89,7 +89,7 @@ docs/
 ## Routes
 
 | Route | Page |
-|---|---|
+| --- | --- |
 | `/` | Dashboard |
 | `/transactions` | Transactions table, filters and add dialog |
 | `/transactions/:id` | Transaction details, edit and delete |

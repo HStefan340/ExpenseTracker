@@ -39,7 +39,7 @@ export function getCategoryName(categories, categoryId) {
 }
 
 export function sortByDateDesc(transactions) {
-  return [...transactions].sort((a, b) => b.date.localeCompare(a.date));
+  return [...transactions].reverse().sort((a, b) => b.date.localeCompare(a.date));
 }
 
 export function calculateTotals(transactions) {
