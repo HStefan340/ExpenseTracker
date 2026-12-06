@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import { useLocation, useNavigate } from 'react-router';
 import {
   Alert,
   Box,
@@ -18,9 +19,20 @@ import useTransactions from '../hooks/useTransactions.js';
 import { sortByDateDesc } from '../utils/finance.js';
 
 function TransactionsPage() {
+  const location = useLocation();
+  const navigate = useNavigate();
   const { transactions, addTransaction } = useTransactions();
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [snackbarOpen, setSnackbarOpen] = useState(false);
+  const [snackbar, setSnackbar] = useState(() => {
+    const message = location.state?.message;
+    return { open: Boolean(message), message: message ?? '' };
+  });
+
+  useEffect(() => {
+    if (location.state?.message) {
+      navigate(location.pathname, { replace: true, state: null });
+    }
+  }, [location, navigate]);
 
   const sortedTransactions = sortByDateDesc(transactions);
 
@@ -35,14 +47,14 @@ function TransactionsPage() {
   const handleAdd = (transactionData) => {
     addTransaction(transactionData);
     setDialogOpen(false);
-    setSnackbarOpen(true);
+    setSnackbar({ open: true, message: 'Transaction added.' });
   };
 
   const handleSnackbarClose = (event, reason) => {
     if (reason === 'clickaway') {
       return;
     }
-    setSnackbarOpen(false);
+    setSnackbar((previous) => ({ ...previous, open: false }));
   };
 
   const addButton = (
@@ -97,7 +109,7 @@ function TransactionsPage() {
       </Dialog>
 
       <Snackbar
-        open={snackbarOpen}
+        open={snackbar.open}
         autoHideDuration={3000}
         onClose={handleSnackbarClose}
         anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
@@ -108,7 +120,7 @@ function TransactionsPage() {
           onClose={handleSnackbarClose}
           sx={{ width: '100%' }}
         >
-          Transaction added.
+          {snackbar.message}
         </Alert>
       </Snackbar>
     </>

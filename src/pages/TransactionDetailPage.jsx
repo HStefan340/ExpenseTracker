@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link as RouterLink, useParams } from 'react-router';
+import { Link as RouterLink, useNavigate, useParams } from 'react-router';
 import {
   Alert,
   Box,
@@ -11,7 +11,8 @@ import {
   Stack,
   Typography,
 } from '@mui/material';
-import { ArrowBack, Edit } from '@mui/icons-material';
+import { ArrowBack, DeleteOutlined, Edit } from '@mui/icons-material';
+import ConfirmDialog from '../components/ConfirmDialog.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import TransactionForm from '../components/TransactionForm.jsx';
 import useTransactions from '../hooks/useTransactions.js';
@@ -35,8 +36,10 @@ function toFormValues(transaction) {
 
 function TransactionDetailPage() {
   const { id } = useParams();
-  const { transactions, categories, updateTransaction } = useTransactions();
+  const navigate = useNavigate();
+  const { transactions, categories, updateTransaction, deleteTransaction } = useTransactions();
   const [editing, setEditing] = useState(false);
+  const [confirmOpen, setConfirmOpen] = useState(false);
   const [snackbarOpen, setSnackbarOpen] = useState(false);
 
   const transaction = transactions.find((item) => item.id === id);
@@ -45,6 +48,11 @@ function TransactionDetailPage() {
     updateTransaction({ ...transactionData, id: transaction.id });
     setEditing(false);
     setSnackbarOpen(true);
+  };
+
+  const handleDelete = () => {
+    deleteTransaction(transaction.id);
+    navigate('/transactions', { state: { message: 'Transaction deleted.' } });
   };
 
   const handleSnackbarClose = (event, reason) => {
@@ -179,10 +187,27 @@ function TransactionDetailPage() {
               >
                 Edit
               </Button>
+              <Button
+                variant="outlined"
+                color="error"
+                startIcon={<DeleteOutlined />}
+                onClick={() => setConfirmOpen(true)}
+              >
+                Delete
+              </Button>
             </Stack>
           </CardContent>
         </Card>
       )}
+
+      <ConfirmDialog
+        open={confirmOpen}
+        title="Delete this transaction?"
+        message={`"${transaction.description}" will be permanently deleted. This cannot be undone.`}
+        confirmLabel="Delete"
+        onConfirm={handleDelete}
+        onClose={() => setConfirmOpen(false)}
+      />
 
       <Snackbar
         open={snackbarOpen}
