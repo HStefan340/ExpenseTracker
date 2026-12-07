@@ -17,7 +17,7 @@ function TransactionTable({ transactions }) {
   const { categories } = useTransactions();
 
   return (
-    <TableContainer component={Paper}>
+    <TableContainer component={Paper} variant="outlined">
       <Table aria-label="Transactions">
         <TableHead>
           <TableRow>

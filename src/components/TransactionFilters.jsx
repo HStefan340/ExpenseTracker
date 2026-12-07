@@ -28,7 +28,7 @@ function TransactionFilters({ filters, months, categories, hasActiveFilters, onC
   };
 
   return (
-    <Paper sx={{ p: 2, mb: 2 }}>
+    <Paper variant="outlined" sx={{ p: 2, mb: 2 }}>
       <Stack direction={{ xs: 'column', md: 'row' }} spacing={2} sx={{ alignItems: { md: 'center' } }}>
         <TextField
           type="search"
