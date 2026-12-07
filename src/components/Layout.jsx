@@ -13,7 +13,13 @@ import {
   Toolbar,
   Typography,
 } from '@mui/material';
-import { BarChart, Dashboard, Menu, ReceiptLong } from '@mui/icons-material';
+import {
+  AccountBalanceWallet,
+  BarChart,
+  Dashboard,
+  Menu,
+  ReceiptLong,
+} from '@mui/icons-material';
 import useTransactions from '../hooks/useTransactions.js';
 
 const drawerWidth = 240;
@@ -55,7 +61,7 @@ function Layout() {
   const drawer = (
     <>
       <Toolbar />
-      <List>
+      <List sx={{ pt: 1.5 }}>
         {destinations.map(({ label, path, icon }) => (
           <ListItemButton
             key={path}
@@ -63,9 +69,8 @@ function Layout() {
             to={path}
             end={path === '/'}
             onClick={() => setMobileOpen(false)}
-            sx={{ '&.active': { bgcolor: 'action.selected' } }}
           >
-            <ListItemIcon>{icon}</ListItemIcon>
+            <ListItemIcon sx={{ minWidth: 40 }}>{icon}</ListItemIcon>
             <ListItemText primary={label} />
           </ListItemButton>
         ))}
@@ -85,13 +90,29 @@ function Layout() {
             edge="start"
             aria-label="Open navigation"
             onClick={() => setMobileOpen(true)}
-            sx={{ mr: 2, display: { sm: 'none' } }}
+            sx={{ mr: 1, display: { sm: 'none' } }}
           >
             <Menu />
           </IconButton>
-          <Typography variant="h6" component="div">
-            Expense Tracker
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <Box
+              sx={{
+                width: 36,
+                height: 36,
+                borderRadius: '10px',
+                bgcolor: 'primary.main',
+                color: 'primary.contrastText',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <AccountBalanceWallet fontSize="small" />
+            </Box>
+            <Typography variant="h6" component="div" sx={{ fontWeight: 700 }}>
+              Expense Tracker
+            </Typography>
+          </Box>
         </Toolbar>
       </AppBar>
 
