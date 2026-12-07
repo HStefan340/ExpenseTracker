@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link as RouterLink } from 'react-router';
 import { Button, Card, CardContent, Grid, MenuItem, TextField, Typography } from '@mui/material';
+import { AccountBalanceWallet, TrendingDown, TrendingUp } from '@mui/icons-material';
 import CategoryBreakdown from '../components/CategoryBreakdown.jsx';
 import EmptyState from '../components/EmptyState.jsx';
 import SummaryCard from '../components/SummaryCard.jsx';
@@ -67,16 +68,27 @@ function SummaryPage() {
 
       <Grid container spacing={2} sx={{ mb: 3 }}>
         <Grid size={{ xs: 12, md: 4 }}>
-          <SummaryCard title="Income" amount={totals.income} color="success.main" />
+          <SummaryCard
+            title="Income"
+            amount={totals.income}
+            tone="success"
+            icon={<TrendingUp />}
+          />
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
-          <SummaryCard title="Spending" amount={totals.expenses} color="error.main" />
+          <SummaryCard
+            title="Spending"
+            amount={totals.expenses}
+            tone="error"
+            icon={<TrendingDown />}
+          />
         </Grid>
         <Grid size={{ xs: 12, md: 4 }}>
           <SummaryCard
             title="Balance"
             amount={totals.balance}
-            color={totals.balance >= 0 ? 'success.main' : 'error.main'}
+            tone={totals.balance >= 0 ? 'success' : 'error'}
+            icon={<AccountBalanceWallet />}
             subtitle={`${monthTransactions.length} transactions in ${formatMonth(selectedMonth)}`}
           />
         </Grid>

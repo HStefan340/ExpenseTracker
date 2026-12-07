@@ -1,5 +1,6 @@
 import { Link as RouterLink } from 'react-router';
 import { Box, Button, Grid, Typography } from '@mui/material';
+import { AccountBalanceWallet, TrendingDown, TrendingUp } from '@mui/icons-material';
 import EmptyState from '../components/EmptyState.jsx';
 import SummaryCard from '../components/SummaryCard.jsx';
 import TransactionTable from '../components/TransactionTable.jsx';
@@ -38,7 +39,8 @@ function DashboardPage() {
               <SummaryCard
                 title="Balance"
                 amount={totals.balance}
-                color={totals.balance >= 0 ? 'success.main' : 'error.main'}
+                tone={totals.balance >= 0 ? 'success' : 'error'}
+                icon={<AccountBalanceWallet />}
                 subtitle="Total income minus total spending"
               />
             </Grid>
@@ -46,7 +48,8 @@ function DashboardPage() {
               <SummaryCard
                 title="Total income"
                 amount={totals.income}
-                color="success.main"
+                tone="success"
+                icon={<TrendingUp />}
                 subtitle={`${incomeCount} income transactions`}
               />
             </Grid>
@@ -54,7 +57,8 @@ function DashboardPage() {
               <SummaryCard
                 title="Total spending"
                 amount={totals.expenses}
-                color="error.main"
+                tone="error"
+                icon={<TrendingDown />}
                 subtitle={`${expenseCount} expense transactions`}
               />
             </Grid>
