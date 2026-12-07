@@ -314,9 +314,66 @@ green (success) for income, red (error) for expenses.
 
 ## 11. Changes during development
 
-_To be appended during development: what changed compared to this plan and why._
+| # | Change compared to the plan | Reason |
+| --- | --- | --- |
+| 1 | Navigation is a side menu (`Drawer`) instead of links in the top bar; on mobile it opens from a menu button. | Follows the responsive AppBar + Drawer pattern from the Material UI tutorial and keeps all pages one click away on desktop. |
+| 2 | Transactions use the reducer function through the setter of `useLocalStorage` (`dispatch` → `setTransactions(current => transactionsReducer(current, action))`) instead of the `useReducer` Hook. | `useReducer` keeps state only in memory; this way the reducer still defines every change and the custom Hook saves the result. |
+| 3 | The context is split into `TransactionsContext.js`, `TransactionsProvider.jsx` and the Hook `hooks/useTransactions.js`. | The Oxlint rule `react/only-export-components` requires `.jsx` files to export only components (needed for Fast Refresh). |
+| 4 | Validation rules and the form-to-data conversion live in `utils/validation.js`. | The add and edit forms share the same rules, and the rules can be tested on their own. |
+| 5 | The theme background was changed from `#f5f7fa` to `#eef1f5`. | The first colour was too close to white to distinguish the white cards. |
+| 6 | Deleting a transaction returns to Transactions and shows the message there, using React Router navigation state. | The detail page of a deleted transaction no longer exists, so the message has to be shown on the next page. |
+| 7 | `useLocalStorage` accepts an optional validation function; the provider checks that saved data is a list of transactions. | Testing showed that valid JSON with the wrong shape (for example `{"x":1}`) crashed the app; now it falls back to the demo data with a warning. |
+| 8 | Added `minWidth: 0` to the main content area. | Responsive testing showed that the table made the whole page wider than a phone screen; now only the table scrolls horizontally. |
+| 9 | Each route sets its own browser tab title (for example "Transactions \| Expense Tracker"). | Accessibility: unique page titles help screen-reader users and users with many tabs. |
+| 10 | Transactions with the same date are shown with the most recently added first. | Testing showed that a new transaction could appear below an older one from the same day. |
+| 11 | The optional features (reset button, table sorting, month comparison) were not implemented. | The available time was used for the must-have features, edge states and testing. The demo data can still be restored from the browser console (see README). |
+| 12 | The visual design was modernised after the first screenshots: indigo primary colour, white app bar, outlined cards with soft shadows, uppercase table headers, rounded navigation items, a logo and icons on the summary cards. | The first version looked like default Material Design. The change was made mostly in `theme.js` (component defaults), so the application logic did not change. |
 
 ## 12. Completion evidence
 
-_To be completed at the end: desktop and mobile screenshots, and a short
-comparison between this plan and the final result._
+### Desktop
+
+![Dashboard with balance, income, spending and latest transactions](screenshots/desktop-dashboard.png)
+
+![Transactions table with filters](screenshots/desktop-transactions.png)
+
+![Transactions filtered by search text, month, type and category](screenshots/desktop-filters.png)
+
+![Add transaction dialog](screenshots/desktop-add-dialog.png)
+
+![Transaction details with edit and delete buttons](screenshots/desktop-transaction-detail.png)
+
+![Edit transaction form](screenshots/desktop-edit-transaction.png)
+
+![Monthly summary with spending by category](screenshots/desktop-summary.png)
+
+### Mobile
+
+![Dashboard on mobile](screenshots/mobile-dashboard.png)
+
+![Navigation menu open on mobile](screenshots/mobile-menu.png)
+
+![Transactions and filters on mobile](screenshots/mobile-transactions.png)
+
+![Add transaction dialog on mobile](screenshots/mobile-add-dialog.png)
+
+![Transaction details on mobile](screenshots/mobile-transaction-detail.png)
+
+![Edit transaction form on mobile](screenshots/mobile-edit-transaction.png)
+
+![Monthly summary on mobile](screenshots/mobile-summary.png)
+
+### Plan compared with the final result
+
+| Planned (must-have) | Final result |
+| --- | --- |
+| Add, edit and delete income and expense transactions | Done — validated form in a dialog (add) and on the detail page (edit); delete with confirmation |
+| Filter by month, category, type and search text | Done — with a result counter and a "no results" state |
+| Balance, total income, total spending, category totals | Done — derived during rendering on the dashboard and the monthly summary |
+| Monthly summary page | Done — month selector, totals and spending per category with progress bars |
+| Transaction detail page | Done — including a "Transaction not found" state |
+| localStorage with demo data on first launch | Done — plus recovery from corrupted data with a warning |
+| Responsive Material UI interface with a custom theme | Done — tested on desktop and at 375 px width |
+| Not-found page | Done — inside the layout, with a link back to the dashboard |
+
+All five planned routes, the custom Hook `useLocalStorage`, the shared transactions context and the reducer were implemented as planned. The main differences are listed in section 11. Final checks: `npm run lint` reports 0 warnings and 0 errors, and `npm run build` completes successfully.
